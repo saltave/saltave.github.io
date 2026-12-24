@@ -93,6 +93,37 @@
         to { transform: translateX(-50%); }
       }
 
+      /* ---------- notice ---------- */
+      .notice {
+        background: var(--orange);
+        color: #fff;
+        border-bottom: 3px solid var(--ink);
+        padding: 14px 22px;
+        text-align: center;
+      }
+      .notice p {
+        margin: 0 auto;
+        max-width: 1040px;
+        font-family: var(--maru);
+        font-weight: 900;
+        font-size: clamp(16px, 2.6vw, 20px);
+        line-height: 1.65;
+        letter-spacing: 0.02em;
+      }
+      .notice .notice-label {
+        display: inline-block;
+        margin-right: 12px;
+        padding: 2px 14px;
+        background: var(--ink);
+        color: var(--paper);
+        border: 2px solid var(--paper);
+        border-radius: 999px;
+        font-size: 13px;
+        letter-spacing: 0.16em;
+        vertical-align: 3px;
+        transform: rotate(-1.4deg);
+      }
+
       /* ---------- hero ---------- */
       .hero {
         position: relative;
@@ -923,6 +954,10 @@
         <span>SOUL <span class="star">★</span> FUNK <span class="star">★</span> R&amp;B <span class="star">★</span> HIP HOP <span class="star">★</span> SALT AVENUE <span class="star">★</span> HACHINOHE <span class="star">★</span>&nbsp;</span>
         <span>SOUL <span class="star">★</span> FUNK <span class="star">★</span> R&amp;B <span class="star">★</span> HIP HOP <span class="star">★</span> SALT AVENUE <span class="star">★</span> HACHINOHE <span class="star">★</span>&nbsp;</span>
       </div>
+    </div>
+
+    <div class="notice" role="note" aria-label="お知らせ">
+      <p><span class="notice-label">お知らせ</span><span class="nb">年末年始も通常営業します。</span><span class="nb">12/28〜1/1は20:00〜営業します。</span></p>
     </div>
 
     <header class="hero">
