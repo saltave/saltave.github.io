@@ -957,7 +957,7 @@
     </div>
 
     <div class="notice" role="note" aria-label="お知らせ">
-      <p><span class="notice-label">お知らせ</span><span class="nb">年末年始も通常営業します。</span><span class="nb">12/28〜1/1は20:00〜営業します。</span></p>
+      <p><span class="notice-label">お知らせ</span><span class="nb">年末年始も通常営業します。</span><span class="nb">12/28〜1/1は20:00〜営業します。</span><span class="nb">※12/31は21:00〜営業します。</span></p>
     </div>
 
     <header class="hero">
@@ -1318,6 +1318,9 @@
           var parts = new Intl.DateTimeFormat("en-US", {
             timeZone: "Asia/Tokyo",
             weekday: "short",
+            year: "numeric",
+            month: "numeric",
+            day: "numeric",
             hour: "numeric",
             minute: "numeric",
             hour12: false
@@ -1327,12 +1330,20 @@
           var days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
           return {
             day: days[map.weekday],
+            year: parseInt(map.year, 10),
+            month: parseInt(map.month, 10),
+            date: parseInt(map.day, 10),
             minutes: (parseInt(map.hour, 10) % 24) * 60 + parseInt(map.minute, 10)
           };
         }
         function openHour(day) {
           if (day === 0) return null; // Sunday closed
           return day === 5 || day === 6 ? 19 : 20;
+        }
+        function openHourToday(now) {
+          // 2026-12-31 only: opens at 21:00 instead of 20:00.
+          if (now.year === 2026 && now.month === 12 && now.date === 31) return 21;
+          return openHour(now.day);
         }
         function update() {
           var now = jstNow();
@@ -1350,12 +1361,12 @@
               mainText = "営業中";
               noteText = "深夜2:30まで";
             } else {
-              var oh = openHour(now.day);
+              var oh = openHourToday(now);
               mainText = oh === null ? "本日は定休日です" : "本日 " + oh + ":00 開店";
               noteText = oh === null ? "日曜定休" : "";
             }
           } else {
-            var todayOpen = openHour(now.day);
+            var todayOpen = openHourToday(now);
             if (todayOpen === null) {
               mainText = "本日は定休日です";
               noteText = "日曜定休";
