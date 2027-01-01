@@ -957,7 +957,7 @@
     </div>
 
     <div class="notice" role="note" aria-label="お知らせ">
-      <p><span class="notice-label">お知らせ</span><span class="nb">年末年始も通常営業します。</span><span class="nb">12/28〜1/1は20:00〜営業します。</span><span class="nb">※12/31は21:00〜営業します。</span></p>
+      <p><span class="notice-label">お知らせ</span><span class="nb">年末年始の営業：</span><span class="nb">1/1は20:00〜、</span><span class="nb">1/2は19:00〜営業します。</span><span class="nb">1/3はお休み、</span><span class="nb">1/4から通常営業です。</span></p>
     </div>
 
     <header class="hero">
@@ -1340,10 +1340,24 @@
           if (day === 0) return null; // Sunday closed
           return day === 5 || day === 6 ? 19 : 20;
         }
-        function openHourToday(now) {
-          // 2026-12-31 only: opens at 21:00 instead of 20:00.
-          if (now.year === 2026 && now.month === 12 && now.date === 31) return 21;
-          return openHour(now.day);
+        function openHourFor(year, month, date, day) {
+          // New Year 2027: 1/1 opens 20:00 (not the usual Friday 19:00),
+          // 1/2 opens 19:00, 1/3 closed, normal hours from 1/4.
+          if (year === 2027 && month === 1) {
+            if (date === 1) return 20;
+            if (date === 2) return 19;
+            if (date === 3) return null;
+          }
+          return openHour(day);
+        }
+        function shiftDate(now, delta) {
+          var d = new Date(Date.UTC(now.year, now.month - 1, now.date + delta));
+          return {
+            year: d.getUTCFullYear(),
+            month: d.getUTCMonth() + 1,
+            date: d.getUTCDate(),
+            day: d.getUTCDay()
+          };
         }
         function update() {
           var now = jstNow();
@@ -1351,25 +1365,26 @@
           var statusEl = document.getElementById("open-status");
           var main = document.getElementById("status-main");
           var note = document.getElementById("status-note");
-          var businessDay = now.minutes < close ? (now.day + 6) % 7 : now.day;
+          var business = now.minutes < close ? shiftDate(now, -1) : now;
+          var businessDay = business.day;
           var isOpen = false;
           var mainText, noteText;
 
           if (now.minutes < close) {
-            if (openHour(businessDay) !== null) {
+            if (openHourFor(business.year, business.month, business.date, business.day) !== null) {
               isOpen = true;
               mainText = "営業中";
               noteText = "深夜2:30まで";
             } else {
-              var oh = openHourToday(now);
+              var oh = openHourFor(now.year, now.month, now.date, now.day);
               mainText = oh === null ? "本日は定休日です" : "本日 " + oh + ":00 開店";
-              noteText = oh === null ? "日曜定休" : "";
+              noteText = oh === null && now.day === 0 ? "日曜定休" : "";
             }
           } else {
-            var todayOpen = openHourToday(now);
+            var todayOpen = openHourFor(now.year, now.month, now.date, now.day);
             if (todayOpen === null) {
               mainText = "本日は定休日です";
-              noteText = "日曜定休";
+              noteText = now.day === 0 ? "日曜定休" : "";
             } else if (now.minutes >= todayOpen * 60) {
               isOpen = true;
               mainText = "営業中";
